@@ -1,0 +1,142 @@
+REVIEW SHELF API DESIGN
+=====================
+
+RESTful Resource Hierarchy
+--------------------------
+
+1. BOOKS RESOURCE
+----------------
+GET /api/books
+- Description: Retrieve a list of all books
+- Authentication: Not required
+- Query Parameters:
+  * Filtering:
+    - author: Filter books by author name (e.g., /api/books?author=Stephen+King)
+    - genre: Filter books by genre (e.g., /api/books?genre=Fiction)
+    - title: Filter books by title (e.g., /api/books?title=IT)
+    - year: Filter books by publication year (e.g., /api/books?year=2020)
+  * Pagination:
+    - page: Specify the page number (e.g., /api/books?page=1)
+    - limit: Number of items per page (e.g., /api/books?limit=10)
+  * Sorting:
+    - sort: Field to sort by (e.g., /api/books?sort=title)
+    - order: Sort direction, 'asc' or 'desc' (e.g., /api/books?sort=title&order=asc)
+- Response: JSON collection of books with pagination metadata
+
+POST /api/books
+- Description: Create a new book
+- Authentication: Required
+- Request Body: JSON book object
+- Response: Created book object with 201 status code
+
+GET /api/books/{id}
+- Description: Retrieve a specific book by ID
+- Authentication: Not required
+- Response: JSON book object or 404 if not found
+
+PUT /api/books/{id}
+- Description: Update a specific book
+- Authentication: Required
+- Request Body: JSON book object
+- Response: Updated book object
+
+DELETE /api/books/{id}
+- Description: Delete a specific book
+- Authentication: Required
+- Response: 204 No Content on success
+
+2. REVIEWS RESOURCE (SUB-RESOURCE OF BOOKS)
+------------------------------------------
+GET /api/books/{bookId}/reviews
+- Description: Retrieve all reviews for a specific book
+- Authentication: Not required
+- Query Parameters:
+  * Filtering:
+    - rating: Filter reviews by rating (e.g., /api/books/{bookId}/reviews?rating=5)
+    - user: Filter reviews by user (e.g., /api/books/{bookId}/reviews?user=johndoe)
+  * Pagination:
+    - page: Specify the page number (e.g., /api/books/{bookId}/reviews?page=1)
+    - limit: Number of items per page (e.g., /api/books/{bookId}/reviews?limit=10)
+  * Sorting:
+    - sort: Field to sort by (e.g., /api/books/{bookId}/reviews?sort=createdAt)
+    - order: Sort direction, 'asc' or 'desc' (e.g., /api/books/{bookId}/reviews?sort=createdAt&order=desc)
+- Response: JSON collection of reviews with pagination metadata
+
+POST /api/books/{bookId}/reviews
+- Description: Create a new review for a specific book
+- Authentication: Required
+- Request Body: JSON review object
+- Response: Created review object with 201 status code
+
+GET /api/books/{bookId}/reviews/{reviewId}
+- Description: Retrieve a specific review for a book
+- Authentication: Not required
+- Response: JSON review object or 404 if not found
+
+PUT /api/books/{bookId}/reviews/{reviewId}
+- Description: Update a specific review
+- Authentication: Required (only owner or admin)
+- Request Body: JSON review object
+- Response: Updated review object
+
+DELETE /api/books/{bookId}/reviews/{reviewId}
+- Description: Delete a specific review
+- Authentication: Required (only owner or admin)
+- Response: 204 No Content on success
+
+ERROR HANDLING
+-------------
+All endpoints will return appropriate HTTP status codes:
+- 200: Success
+- 201: Resource created
+- 204: Resource deleted successfully (no content)
+- 400: Bad request (e.g., invalid parameters)
+- 401: Unauthorized (authentication required)
+- 403: Forbidden (authenticated but not authorized)
+- 404: Resource not found
+- 422: Validation error
+- 500: Server error
+
+JSON error responses will follow a consistent format:
+{
+  "code": 404,
+  "message": "Book not found",
+  "details": "No book exists with ID 123"
+}
+
+AUTHENTICATION
+-------------
+- All write operations (POST, PUT, DELETE) require authentication
+- Authentication will be handled via JWT tokens
+- Token should be included in the Authorization header:
+  Authorization: Bearer {token}
+
+DATA FORMATS
+-----------
+Book JSON structure:
+{
+  "id": 1,
+  "title": "The Great Gatsby",
+  "author": "F. Scott Fitzgerald",
+  "isbn": "9780743273565",
+  "genre": "Fiction",
+  "publicationYear": 1925,
+  "publisher": "Scribner",
+  "description": "...",
+  "coverImage": "https://example.com/covers/great-gatsby.jpg",
+  "createdAt": "2023-01-01T12:00:00Z",
+  "updatedAt": "2023-02-15T09:30:45Z"
+}
+
+Review JSON structure:
+{
+  "id": 1,
+  "bookId": 1,
+  "userId": 123,
+  "userName": "John Doe",
+  "rating": 4.5,
+  "title": "Excellent classic",
+  "content": "This book is a masterpiece...",
+  "createdAt": "2023-03-10T14:22:30Z",
+  "updatedAt": "2023-03-10T14:22:30Z"
+} 

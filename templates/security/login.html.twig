@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Log in!{% endblock %}
+
+{% block body %}
+<div>
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger">
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    <h1 class="h3 mb-3 font-weight-normal">Please sign in</h1>
+
+    <!-- User Login Form -->
+    <form method="post" action="{{ path('app_login') }}">
+        <label for="inputUsername">Username</label>
+        <input type="text" value="{{ last_username }}" name="username" id="inputUsername" class="form-control" autocomplete="username" required autofocus>
+        <label for="inputPassword">Password</label>
+        <input type="password" name="password" id="inputPassword" class="form-control" autocomplete="current-password" required>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+        <div class="checkbox mb-3">
+            <label>
+                <input type="checkbox" name="_remember_me"> Remember me
+            </label>
+        </div>
+        <button class="btn btn-lg btn-primary" type="submit">Sign in</button>
+    </form>
+
+    <!-- Moderator Login Form -->
+    <form method="post" action="{{ path('app_login_moderator') }}">
+        <label for="moderatorUsername">Username (Moderator)</label>
+        <input type="text" name="username" id="moderatorUsername" class="form-control" autocomplete="username" required>
+        <label for="moderatorPassword">Password (Moderator)</label>
+        <input type="password" name="password" id="moderatorPassword" class="form-control" autocomplete="current-password" required>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate_moderator') }}">
+        <button class="btn btn-lg btn-info" type="submit">Sign in as Moderator</button>
+    </form>
+
+    <a href="{{ path('app_register') }}">Register</a>
+    <a href="{{ path('app_home') }}" class="btn btn-lg btn-secondary mt-3">Enter as Guest</a>
+</div>
+{% endblock %}

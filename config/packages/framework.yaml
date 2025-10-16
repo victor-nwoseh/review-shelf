@@ -1,7 +1,21 @@
 # see https://symfony.com/doc/current/reference/configuration/framework.html
 framework:
     secret: '%env(APP_SECRET)%'
-    #csrf_protection: true
+    http_method_override: false
+    handle_all_throwables: true
+    
+    # Enable debug mode for development
+    profiler:
+        collect: true
+        only_exceptions: false
+    
+    # Show detailed error messages
+    php_errors:
+        log: true
+        throw: true
+    
+    # Uncomment this line if you want to use sessions
+    # session: ~
 
     # Note that the session will be started ONLY if you read or write from it.
     session: true

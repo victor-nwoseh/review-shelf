@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}View Reviews{% endblock %}
+
+{% block body %}
+<h1>Reviews for {{ book.bookTitle }}</h1>
+<ul>
+    {% for review in book.reviews %}
+    <li>
+        {{ review.reviewText }} [{{ review.reviewer.username }} - {{ review.starRating }} stars]
+        {% if review.reviewer == app.user %}
+            - <a href="{{ path('review_edit', {'id': review.id}) }}">edit</a>
+        {% endif %}
+        {% if review.reviewer == app.user or is_granted('ROLE_MODERATOR') %}
+            - <form action="{{ path('review_delete', {'id': review.id}) }}" method="post" onsubmit="return confirm('Are you sure?');">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ review.id) }}">
+                <button type="submit" class="btn btn-danger">delete</button>
+            </form>
+        {% endif %}
+    </li>
+    {% else %}
+    <p>No reviews found for this book.</p>
+    {% endfor %}
+</ul>
+<a href="{{ path('review_index') }}">Back to list</a>
+{% endblock %}

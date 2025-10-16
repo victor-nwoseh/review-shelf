@@ -1,0 +1,71 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}View Book{% endblock %}
+
+{% block body %}
+    <h1>{{ book.bookTitle }}</h1>
+    <p>Author: {{ book.author }}</p>
+    <p>Genre: {{ book.genre }}</p>
+    <p>Summary: {{ book.summary }}</p>
+    <p>Number of Pages: {{ book.numberOfPages }}</p>
+
+    <div class="author-info">
+        <h2>About the Author</h2>
+        {% if authorDetails %}
+            {% if authorDetails.bio %}
+                <h3>Biography</h3>
+                <p>{{ authorDetails.bio }}</p>
+            {% endif %}
+
+            {% if authorDetails.otherWorks is not empty %}
+                <h3>Other Works</h3>
+                <ul>
+                    {% for work in authorDetails.otherWorks|slice(0, 5) %}
+                        <li>{{ work.title ?? 'Untitled Work' }}</li>
+                    {% endfor %}
+                </ul>
+                {% if authorDetails.otherWorks|length > 5 %}
+                    <p><em>Showing 5 of {{ authorDetails.otherWorks|length }} works</em></p>
+                {% endif %}
+            {% endif %}
+
+            {% if not authorDetails.bio and authorDetails.otherWorks is empty %}
+                <p class="no-data">No additional information available about this author.</p>
+            {% endif %}
+        {% else %}
+            <p class="error-message">Unable to fetch author details at this time.</p>
+        {% endif %}
+    </div>
+
+    <a href="{{ path('book_index') }}">Back to list</a>
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .author-info {
+            margin: 2em 0;
+            padding: 1em;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+        .author-info h2 {
+            color: #333;
+            margin-bottom: 1em;
+        }
+        .author-info h3 {
+            color: #666;
+            margin: 1em 0 0.5em;
+        }
+        .error-message {
+            color: #721c24;
+            background-color: #f8d7da;
+            padding: 0.5em;
+            border-radius: 3px;
+        }
+        .no-data {
+            color: #666;
+            font-style: italic;
+        }
+    </style>
+{% endblock %}

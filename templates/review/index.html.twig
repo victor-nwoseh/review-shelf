@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Review List{% endblock %}
+
+{% block body %}
+    <h1>Review List</h1>
+    {% if is_granted('IS_AUTHENTICATED_REMEMBERED') and not is_granted('ROLE_MODERATOR') %}
+        <a href="{{ path('review_new') }}" class="btn btn-success">Add New Review</a>
+    {% elseif not is_granted('IS_AUTHENTICATED_REMEMBERED') %}
+        <p><a href="{{ path('app_register') }}">Create an account</a> or <a href="{{ path('app_login') }}">Login</a> to add a review.</p>
+    {% endif %}
+    <a href="{{ path('book_index') }}">Browse Books</a>
+    <ul>
+        {% for book in books %}
+            <li>
+                {{ book.bookTitle }} by {{ book.author }}
+                - <a href="{{ path('review_show', {'book_id': book.id}) }}">view reviews</a>
+            </li>
+        {% else %}
+            <p>No books found.</p>
+        {% endfor %}
+    </ul>
+{% endblock %}

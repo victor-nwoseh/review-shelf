@@ -1,0 +1,22 @@
+# Read the documentation: https://fosrestbundle.readthedocs.io/en/3.x/
+fos_rest:
+    param_fetcher_listener: true
+    allowed_methods_listener: true
+    routing_loader: false
+    body_listener: true
+    format_listener:
+        rules:
+            - { path: ^/api, prefer_extension: true, fallback_format: json, priorities: [ json ] }
+            - { path: ^/, prefer_extension: true, fallback_format: html, priorities: [ html, json ] }
+    view:
+        view_response_listener: 'force'
+        formats:
+            json: true
+            html: true
+    serializer:
+        serialize_null: true
+    exception:
+        enabled: true
+        messages:
+            Symfony\Component\HttpKernel\Exception\HttpException: true
+            Symfony\Component\Security\Core\Exception\BadCredentialsException: true

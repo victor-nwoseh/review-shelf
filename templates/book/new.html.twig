@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Create New Book{% endblock %}
+
+{% block body %}
+    <h1>Create New Book</h1>
+    <button type="button" data-modal-trigger="search-modal">Search Google Books</button>
+    {{ form_start(form) }}
+    {# Debug output #}
+    <div style="display: none" id="debug-info">
+        Book Title ID: {{ form.bookTitle.vars.id }}
+        Author ID: {{ form.author.vars.id }}
+        Pages ID: {{ form.numberOfPages.vars.id }}
+        Summary ID: {{ form.summary.vars.id }}
+        Genre ID: {{ form.genre.vars.id }}
+    </div>
+    {{ form_widget(form) }}
+    <button type="submit" class="btn btn-success">Save</button>
+    {{ form_end(form) }}
+
+    {% include 'book/_search_modal.html.twig' %}
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        // Wait for the form to be fully loaded
+        window.addEventListener('load', () => {
+            console.log('Form field IDs:', {
+                bookTitle: document.getElementById('book_bookTitle')?.id,
+                author: document.getElementById('book_author')?.id,
+                pages: document.getElementById('book_numberOfPages')?.id,
+                summary: document.getElementById('book_summary')?.id,
+                genre: document.getElementById('book_genre')?.id
+            });
+        });
+    </script>
+    <script src="{{ asset('js/book-search.js') }}?v={{ random() }}"></script>
+{% endblock %}

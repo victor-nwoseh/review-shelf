@@ -3,3 +3,49 @@ controllers:
         path: ../src/Controller/
         namespace: App\Controller
     type: attribute
+
+api_login_check:
+    path: /api/login_check
+    methods: ['POST']
+
+# API v1 routes
+api_v1_books:
+    path: /api/v1/books
+    controller: App\Controller\BookController::list
+    methods: [GET]
+
+api_v1_book_create:
+    path: /api/v1/books
+    controller: App\Controller\BookController::create
+    methods: [POST]
+
+api_v1_book_get:
+    path: /api/v1/books/{id}
+    controller: App\Controller\BookController::get
+    methods: [GET]
+
+api_v1_book_update:
+    path: /api/v1/books/{id}
+    controller: App\Controller\BookController::update
+    methods: [PUT]
+
+api_v1_book_delete:
+    path: /api/v1/books/{id}
+    controller: App\Controller\BookController::delete
+    methods: [DELETE]
+
+# Review routes
+api_v1_book_reviews:
+    path: /api/v1/books/{id}/reviews
+    controller: App\Controller\ReviewController::getBookReviews
+    methods: [GET]
+
+api_v1_book_review_create:
+    path: /api/v1/books/{id}/reviews
+    controller: App\Controller\ReviewController::create
+    methods: [POST]
+
+api_v1_review_delete:
+    path: /api/v1/reviews/{id}
+    controller: App\Controller\ReviewController::delete
+    methods: [DELETE]

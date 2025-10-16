@@ -4,6 +4,7 @@
 # Put parameters here that don't need to change on each machine where the app is deployed
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
+    app.open_library.base_url: '%env(OPEN_LIBRARY_API_BASE_URL)%'
 
 services:
     # default configuration for services in *this* file
@@ -22,3 +23,49 @@ services:
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+    App\EventListener\ApiExceptionListener:
+        tags:
+            - { name: kernel.event_listener, event: kernel.exception }
+
+    # Configure the API logger
+    App\Controller\Api\ReviewController:
+        arguments:
+            $apiLogger: '@monolog.logger.api'
+
+    # Rate limiter configuration
+    App\EventSubscriber\RateLimitSubscriber:
+        arguments:
+            $apiBookLimiter: '@limiter.api_books'
+
+    api_books.limiter:
+        class: Symfony\Component\RateLimiter\RateLimiterFactory
+        arguments:
+            $config:
+                policy: 'sliding_window'
+                limit: 100
+                interval: '1 hour'
+                cache_pool: 'cache.app'
+
+    App\EventSubscriber\CorsSubscriber:
+        arguments:
+            $corsAllowOrigin: '%env(CORS_ALLOW_ORIGIN)%'
+
+    # HTTP Client configuration
+    guzzle.client:
+        class: GuzzleHttp\Client
+        arguments:
+            $config:
+                verify: false  # Disable SSL verification for development
+                timeout: 5.0
+        public: true
+
+    App\Service\External\GoogleBooks\GoogleBooksService:
+        arguments:
+            $client: '@guzzle.client'
+            $apiKey: '%env(GOOGLE_BOOKS_API_KEY)%'
+
+    App\Service\External\OpenLibrary\OpenLibraryService:
+        arguments:
+            $client: '@guzzle.client'
+            $params: '@parameter_bag'
